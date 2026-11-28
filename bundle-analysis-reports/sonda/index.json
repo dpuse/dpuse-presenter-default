@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-11-28T11:57:03.686Z",
+    "generatedAt": "2026-11-28T12:00:09.586Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -53,7 +53,7 @@
       "name": "node_modules/@dpuse/dpuse-shared/dist/dpuse-shared.es.js",
       "type": "script",
       "format": "esm",
-      "uncompressed": 72767
+      "uncompressed": 73943
     },
     {
       "kind": "chunk",
