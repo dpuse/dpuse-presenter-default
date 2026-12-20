@@ -3,6 +3,7 @@
 import { loadTool } from '@dpuse/dpuse-shared';
 import type {
     ComponentReferenceConfig,
+    HighlightingMarkdownParserInterface,
     LocalisedReference,
     PresentationCartesianTypeId,
     PresentationCategoryId,
@@ -22,7 +23,6 @@ import type {
 } from '@dpuse/dpuse-shared';
 
 // ── DPUse Tools
-import type { Tool as MicromarkTool } from '@dpuse/dpuse-tool-micromark-markdown-parser';
 import type { HighchartsOptions, Tool as HighchartsTool } from '@dpuse/dpuse-tool-highcharts-visualiser';
 
 // ── Data
@@ -41,7 +41,7 @@ export class Presenter implements PresenterInterface {
     readonly toolConfigs;
 
     highchartsTool?: HighchartsTool;
-    micromarkTool?: MicromarkTool;
+    micromarkTool?: HighlightingMarkdownParserInterface;
 
     constructor(toolConfigs: ToolConfig[], colorModeId: string, sanitizeHTML: (html: string) => string) {
         this.config = config as PresenterConfig;
@@ -74,8 +74,8 @@ export class Presenter implements PresenterInterface {
         // processedMarkdown = processedMarkdown.replaceAll('{{description}}', () => presentationDescription); // TODO
 
         // Render markdown to HTML
-        this.micromarkTool ??= await loadTool<MicromarkTool>(this.toolConfigs, 'micromark-markdown-parser');
-        const html = await this.micromarkTool.render(processedMarkdown, { directives: true, tables: true }); // TODO: Need to pass tables from frontend.
+        this.micromarkTool ??= await loadTool<HighlightingMarkdownParserInterface>(this.toolConfigs, 'micromark-markdown-parser');
+        const html = this.micromarkTool.render(processedMarkdown, { directives: true, tables: true }); // TODO: Need to pass tables from frontend.
         renderTo.innerHTML = this.sanitizeHTML(html);
         // colorModeId is passed explicitly (rather than relying on the tool's own state) because micromarkTool is
         // lazily created above: any setColorMode() call received before this instance existed never reached it, so

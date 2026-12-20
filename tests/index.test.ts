@@ -49,7 +49,7 @@ function buildVisualOptions(views: object[]): object {
 }
 
 async function renderHtml(html: string): Promise<HTMLElement> {
-    tools.micromark.render.mockResolvedValue(html);
+    tools.micromark.render.mockReturnValue(html);
     const renderTo = document.createElement('div');
     await createPresenter().render(REFERENCE, renderTo);
     return renderTo;
@@ -131,7 +131,7 @@ describe('Presenter', () => {
         presenter.setColorMode('light');
         expect(tools.micromark.setColorMode).not.toHaveBeenCalled();
 
-        tools.micromark.render.mockResolvedValue('');
+        tools.micromark.render.mockReturnValue('');
         await presenter.render(REFERENCE, document.createElement('div'));
         presenter.setColorMode('dark');
 
