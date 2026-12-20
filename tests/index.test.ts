@@ -101,8 +101,8 @@ describe('Presenter', () => {
 
             const tabs = [...(renderTo.querySelector('.dp-tab-bar')?.children ?? [])].map((tab) => tab.textContent);
             expect(tabs).toEqual(['line', 'column', 'areaRange', 'periodFlowBoundariesChart']);
-            const [, content] = tools.highcharts.renderPolarChart.mock.lastCall as [string, { data: { measures: { values: number[][] }[] } }];
-            expect(tools.highcharts.renderPolarChart).toHaveBeenCalledWith('column', expect.anything(), expect.any(HTMLElement));
+            const [content] = tools.highcharts.renderPolarChart.mock.lastCall as [{ data: { measures: { values: number[][] }[] } }];
+            expect(tools.highcharts.renderPolarChart).toHaveBeenCalledWith(expect.anything(), expect.any(HTMLElement), { typeId: 'column' });
             expect(content.data.measures[0]?.values).toHaveLength(12);
         });
 
@@ -114,8 +114,8 @@ describe('Presenter', () => {
             const tabs = [...(renderTo.querySelector('.dp-tab-bar')?.children ?? [])] as HTMLElement[];
             for (const tab of tabs) tab.click();
 
-            expect(tools.highcharts.renderCartesianChart).toHaveBeenCalledWith('line', expect.anything(), expect.any(HTMLElement));
-            expect(tools.highcharts.renderRangeChart).toHaveBeenCalledWith('areaRange', expect.anything(), expect.any(HTMLElement));
+            expect(tools.highcharts.renderCartesianChart).toHaveBeenCalledWith(expect.anything(), expect.any(HTMLElement), { typeId: 'line' });
+            expect(tools.highcharts.renderRangeChart).toHaveBeenCalledWith(expect.anything(), expect.any(HTMLElement), { typeId: 'areaRange' });
             expect(tools.highcharts.renderPeriodFlowBoundaries).toHaveBeenCalledOnce();
         });
 

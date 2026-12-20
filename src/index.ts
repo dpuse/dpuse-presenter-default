@@ -2,9 +2,12 @@
 // import { useDataTable } from '@dpuse/dpuse-shared';
 import { loadTool } from '@dpuse/dpuse-shared';
 import type {
+    CartesianChartVisualiserInterface,
     ComponentReferenceConfig,
     HighlightingMarkdownParserInterface,
     LocalisedReference,
+    PeriodFlowBoundariesChartVisualiserInterface,
+    PolarChartVisualiserInterface,
     PresentationCartesianTypeId,
     PresentationCategoryId,
     PresentationConfig,
@@ -19,16 +22,27 @@ import type {
     PresentationVisualViewConfig,
     PresenterConfig,
     PresenterInterface,
-    ToolConfig
+    RangeChartVisualiserInterface,
+    ThemedVisualiserInterface,
+    ToolConfig,
+    VendorOptionsVisualiserInterface
 } from '@dpuse/dpuse-shared';
-
-// ── DPUse Tools
-import type { HighchartsOptions, Tool as HighchartsTool } from '@dpuse/dpuse-tool-highcharts-visualiser';
 
 // ── Data
 import config from '~/config.json';
 import configPresentations from '~/configPresentations.json';
 import { useSampleData } from '@/composers/useSampleData';
+
+// ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+// What the presenter asks of the Highcharts tool: each kind of chart it draws, charts given as Highcharts' own options,
+// and the colour mode.
+type HighchartsTool = CartesianChartVisualiserInterface &
+    PeriodFlowBoundariesChartVisualiserInterface &
+    PolarChartVisualiserInterface &
+    RangeChartVisualiserInterface &
+    ThemedVisualiserInterface &
+    VendorOptionsVisualiserInterface;
 
 // ── Presenters ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -91,7 +105,7 @@ export class Presenter implements PresenterInterface {
         for (const visualElements of renderTo.querySelectorAll('.dpuse-highcharts')) {
             try {
                 const datasetOptions = decodeURIComponent((visualElements as HTMLElement).dataset['options'] ?? '');
-                const options = JSON.parse(datasetOptions) as HighchartsOptions;
+                const options = JSON.parse(datasetOptions) as Record<string, unknown>;
                 const viewContainerElement = document.createElement('div');
                 visualElements.append(viewContainerElement);
                 await this.highchartsTool.render(options, viewContainerElement);
@@ -158,7 +172,9 @@ export class Presenter implements PresenterInterface {
             case 'cartesianChart': {
                 const cartesianViewConfig = viewConfig as PresentationVisualCartesianChartViewConfig;
                 element.textContent = cartesianViewConfig.typeId;
-                element.addEventListener('click', () => this.highchartsTool?.renderCartesianChart(cartesianViewConfig.typeId, visualConfig.content, viewContainerElement));
+                element.addEventListener('click', () => {
+                    void this.highchartsTool?.renderCartesianChart(visualConfig.content, viewContainerElement, { typeId: cartesianViewConfig.typeId });
+                });
                 return { element, categoryId: viewCategoryId, typeId: cartesianViewConfig.typeId, isDefault: cartesianViewConfig.default };
             }
             case 'periodFlowBoundariesChart': {
@@ -173,7 +189,7 @@ export class Presenter implements PresenterInterface {
                 const polarViewConfig = viewConfig as PresentationVisualPolarChartViewConfig;
                 element.textContent = polarViewConfig.typeId;
                 element.addEventListener('click', () => {
-                    void this.highchartsTool?.renderPolarChart(polarViewConfig.typeId, visualConfig.content, viewContainerElement);
+                    void this.highchartsTool?.renderPolarChart(visualConfig.content, viewContainerElement, { typeId: polarViewConfig.typeId });
                 });
                 return { element, categoryId: viewCategoryId, typeId: polarViewConfig.typeId, isDefault: polarViewConfig.default };
             }
@@ -181,7 +197,7 @@ export class Presenter implements PresenterInterface {
                 const rangeViewConfig = viewConfig as PresentationVisualRangeChartViewConfig;
                 element.textContent = rangeViewConfig.typeId;
                 element.addEventListener('click', () => {
-                    void this.highchartsTool?.renderRangeChart(rangeViewConfig.typeId, visualConfig.content, viewContainerElement);
+                    void this.highchartsTool?.renderRangeChart(visualConfig.content, viewContainerElement, { typeId: rangeViewConfig.typeId });
                 });
                 return { element, categoryId: viewCategoryId, typeId: rangeViewConfig.typeId, isDefault: rangeViewConfig.default };
             }
@@ -206,16 +222,16 @@ export class Presenter implements PresenterInterface {
 
         switch (categoryId) {
             case 'cartesianChart':
-                this.highchartsTool.renderCartesianChart(typeId as PresentationCartesianTypeId, visualConfig.content, viewContainerElement);
+                await this.highchartsTool.renderCartesianChart(visualConfig.content, viewContainerElement, { typeId: typeId as PresentationCartesianTypeId });
                 break;
             case 'periodFlowBoundariesChart':
                 await this.highchartsTool.renderPeriodFlowBoundaries(visualConfig.content, viewContainerElement);
                 break;
             case 'polarChart':
-                await this.highchartsTool.renderPolarChart(typeId as PresentationPolarTypeId, visualConfig.content, viewContainerElement);
+                await this.highchartsTool.renderPolarChart(visualConfig.content, viewContainerElement, { typeId: typeId as PresentationPolarTypeId });
                 break;
             case 'rangeChart':
-                await this.highchartsTool.renderRangeChart(typeId as PresentationRangeTypeId, visualConfig.content, viewContainerElement);
+                await this.highchartsTool.renderRangeChart(visualConfig.content, viewContainerElement, { typeId: typeId as PresentationRangeTypeId });
                 break;
             // case 'valueTable':
             //     this.valueTable.render(visualConfig.content, viewContainerElement);
